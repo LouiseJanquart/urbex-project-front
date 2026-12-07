@@ -20,6 +20,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useScenariosStore } from '@/stores/scenarios'
 import { ScenariosAPI, MissionsAPI } from '@/services/api'
 import CollapsibleCard from '@/components/CollapsibleCard.vue'
+import { useTutorial } from '@/composables/useTutorial'
 // --- Variables réactives et helpers manquants ---
 const full = ref(null)
 const openMissions = ref({})
@@ -27,6 +28,7 @@ const showIntro = ref(false)
 const showOutro = ref(false)
 const loading = ref(false)
 const error = ref(null)
+const { autoTutorial } = useTutorial()
 const closeAll = () => {
   Object.keys(openMissions.value).forEach((k) => {
     openMissions.value[k] = false
@@ -438,6 +440,7 @@ const loadScenario = async () => {
 onMounted(() => {
   loadScenario()
   startGeolocation()
+  autoTutorial('scenario_detail')
 })
 watch(scenarioId, (newVal, oldVal) => {
   if (newVal && newVal !== oldVal) {

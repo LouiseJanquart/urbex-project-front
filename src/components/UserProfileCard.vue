@@ -10,8 +10,9 @@
   let percentXp = ref(null);
   let xp = ref(null)
   let urlImg = ref(null)
+  let level = ref(null)
 
-  const maxXp = 3000;
+  const maxXp = 2000;
   const headerProfile = ref(null)
   const modifyInputs = ref(null)
   // Editable fields
@@ -21,11 +22,14 @@
 
   onMounted(async () => {
     const playerDatas = ref(await storeUsers.getMeInfo());
+
     username.value = playerDatas.value.nickname;
     bio.value = playerDatas.value.bio;
     xp.value = playerDatas.value.xp;
     percentXp.value = (xp.value / maxXp) * 100;
-    urlImg.value = playerDatas.value.url_img_avatar ?? "/img/profile-placeholder.png";
+    urlImg.value = playerDatas.value.url_img_avatar === null || playerDatas.value.url_img_avatar === "" ? "/urbex-front/img/profile-placeholder.png" : playerDatas.value.url_img_avatar;
+    level.value = playerDatas.value.level;
+
     // Initialize editable fields with current values
     usernameModify.value = username.value || ''
     bioModify.value = bio.value || ''
@@ -50,7 +54,8 @@
     if (results) {
       username.value = results.nickname ?? usernameModify.value
       bio.value = results.bio ?? bioModify.value
-      urlImg.value = results.url_img_avatar ?? urlImgModify.value
+
+      urlImg.value = results.url_img_avatar === null || results.url_img_avatar === "" ? "/urbex-front/img/profile-placeholder.png" : urlImgModify.value;
     }
   }
 
@@ -59,16 +64,24 @@
 <template>
   <div class="userCard">
     <header class="userCard__header" ref="headerProfile">
-      <img class="userCard__picture" :src="urlImg" alt="userImg" />
+      <div class="userCard__nickname"> {{ username }} </div>
+      <div class="userCard__picture">
+        <img :src="urlImg" alt="userImg" />
+      </div>
       <div class="userCard__infos">
-        <div class="userCard__nickname"> {{ username }} </div>
+        <label class="userCard__bioLabel">bio</label>
         <div class="userCard__description">{{ bio ?? "Pas de bio" }}</div>
+        <div class="userCard__levelProgress">
+          <div class="userCard__level">
+            <span for="">level{{ ` ${level}` }}</span>
+            <span class="userCard__progressText">{{ `${Math.floor(percentXp * 100) / 100}%` }}</span>
+          </div>
+          <div class="userCard__progress">
+            <div class="userCard__progressBar" :style="{ width: percentXp + 10 + '%' }"></div>
+          </div>
+        </div>
+        <button class="userCard__modifyInfos" @click.prevent="ModifyProfil">Modifier le profil</button>
       </div>
-      <div class="userCard__progress">
-        <span class="userCard__progressText">{{ xp + "/" + maxXp }}</span>
-        <div class="userCard__progressBar" :style="{ width: percentXp + '%' }"></div>
-      </div>
-      <button class="userCard__modifyInfos" @click.prevent="ModifyProfil">Modifier le profil</button>
     </header>
 
     <form class="modifyForm hidden" ref="modifyInputs">
@@ -95,135 +108,6 @@
 
 <style lang="scss" scoped>
   @use '@/styles/abstracts' as *;
-
-  .userCard {
-    border-radius: 1rem;
-
-    &__header {
-      padding: 2rem;
-      display: flex;
-      gap: 1rem;
-      flex-direction: column;
-      align-items: center;
-      border-bottom: 1px solid white;
-    }
-
-    &__infos {
-      display: flex;
-      flex-direction: column;
-    }
-
-    &__progress {
-      height: 2rem;
-      background-color: rgb(63, 63, 63);
-      border-radius: 2rem;
-      width: 100%;
-    }
-
-    &__progressBar {
-      height: 2rem;
-      border-radius: 2rem;
-      background-color: #285b3f;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-
-    }
-
-    &__progressText {
-      position: absolute;
-      left: 40%;
-      margin: 7px;
-    }
-
-    &__picture {
-      border-radius: 100rem;
-      width: 10rem;
-
-    }
-
-    &__nickname {
-      font-size: 4rem;
-    }
-
-    &__description {
-      font-size: 2rem;
-      opacity: 0.8;
-
-    }
-
-    &__successList {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-      padding-block-start: 1rem;
-      padding-block-end: 2rem;
-
-      &--title {
-        font-size: 3rem;
-      }
-    }
-
-    &__modifyInfos {
-      transition: all .2s ease-out;
-      cursor: pointer;
-      background-color: #3b7a57;
-      color: white;
-      width: fit-content;
-      padding: .8rem 1.5rem;
-      border: none;
-      border-radius: 1rem;
-
-      &:hover {
-        background-color: #2e4a2e;
-
-      }
-    }
-  }
-
-  .modifyForm {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: .7rem;
-
-    &__description {
-      padding-inline-start: .3rem;
-    }
-
-    input {
-      background-color: gray;
-      border: none;
-      border: 2px solid rgb(74, 74, 74);
-      border-radius: 1rem;
-      padding: .5rem;
-      width: 100%;
-      box-shadow: inset 0 0 10px 0 #00000063;
-
-      &:focus {
-        outline: none;
-        border: 2px solid $color-accent;
-
-      }
-    }
-
-    &__submit {
-      transition: all .3s ease-out;
-      cursor: pointer;
-      background-color: $color-accent;
-      color: white;
-      width: fit-content;
-      padding: .8rem 1.5rem;
-      border: none;
-      border-radius: 1rem;
-
-      &:hover {
-        background-color: #0e00ab;
-
-      }
-    }
-  }
 
   .hidden {
     display: none;

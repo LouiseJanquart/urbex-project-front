@@ -7,6 +7,7 @@ export const useUsersStore = defineStore('storeUsers', {
     users: null,
     currentIdUser: null,
     tokenUser: localStorage.getItem('tokenUser'),
+    startTutorial: null,
   }),
   actions: {
     async loginUser(email, password) {
@@ -16,6 +17,7 @@ export const useUsersStore = defineStore('storeUsers', {
         this.tokenUser = result.token
         localStorage.setItem('tokenUser', this.tokenUser)
         router.replace('/scenario')
+        this.setStartTutorialLocalStorage()
       } catch (error) {
         console.error('Erreur connexion:', error?.message || error)
         alert('Connexion échouée. Vérifiez vos identifiants.')
@@ -36,6 +38,7 @@ export const useUsersStore = defineStore('storeUsers', {
           }
         }
         router.replace('/scenario')
+        this.setStartTutorialLocalStorage()
       } catch (error) {
         console.error('Erreur inscription:', error?.message || error)
         alert('Enregistrement impossible. Veuillez réessayer.')
@@ -72,11 +75,50 @@ export const useUsersStore = defineStore('storeUsers', {
         this.tokenUser = null
         localStorage.removeItem('tokenUser')
       }
+      console.log('ask api for start tutorial')
+
+      //demander a l'api pour le startTutorial
+      this.setStartTutorialLocalStorage()
+    },
+    async setStartTutorialLocalStorage() {
+      try {
+        const startTutorial = await AuthAPI.getStartTutorial(this.currentIdUser)
+        console.log('startTutorial', await startTutorial)
+        localStorage.setItem('StartTutorial', await startTutorial.startTutorial)
+      } catch (e) {
+        console.warn('startTutorial error:', e.message)
+        return null
+      }
+    },
+    async setStartTutorialToApi() {
+      //A MODIFIER ICI QUAND UN USER S'ENREGISTRE, IL FAUT LUI CREER UN START TUTORIAL ET LE METTRE A 1
+      // OU BIEN LE FAIRE DANS L'API PLUTOT
+      try {
+        const startTutorial = await AuthAPI.getStartTutorial(this.currentIdUser)
+        console.log('startTutorial', await startTutorial)
+        localStorage.setItem('StartTutorial', await startTutorial.startTutorial)
+      } catch (e) {
+        console.warn('startTutorial error:', e.message)
+        return null
+      }
+    },
+    async setStartTutorialToFalseApi() {
+      const datas = {
+        _id_user: this.currentIdUser,
+        startTutorial: 0,
+      }
+      try {
+        const startTutorial = await AuthAPI.setStartTutorial(datas)
+        console.log('startTutorial', startTutorial)
+      } catch (e) {
+        console.warn('startTutorial error:', e.message)
+        return null
+      }
     },
     logout() {
       this.tokenUser = null
       this.currentIdUser = null
-      localStorage.removeItem('tokenUser')
+      localStorage.clear()
       try {
         router.replace('/login')
       } catch (e) {
@@ -102,6 +144,69 @@ export const useUsersStore = defineStore('storeUsers', {
       } catch (error) {
         console.error('Impossible de récupérer les amis : ', error?.message || error)
         return null
+      }
+    },
+    getFriend: async (nickname) => {
+      try {
+        const response = await AuthAPI.findFriend(nickname)
+        // console.log(response)
+
+        return response
+      } catch (error) {
+        console.error('Impossible de récupérer les amis : ', error?.message || error)
+        return null
+      }
+    },
+    addFriend: async (id1, id2) => {
+      let ids = null
+      if (id1 < id2) {
+        ids = {
+          id1,
+          id2,
+        }
+      } else {
+        ids = {
+          id1: id2,
+          id2: id1,
+        }
+      }
+      console.log(ids)
+
+      try {
+        const response = await AuthAPI.addFriend(ids)
+        console.log(response)
+
+        return response
+      } catch (error) {
+        console.error('Impossible de récupérer les amis : ', error?.message || error)
+        //Important pour le userProfile.vue dans l'ajoute d'amis
+        throw error
+      }
+    },
+    deleteFriend: async (id1, id2) => {
+      let ids = null
+      if (id1 < id2) {
+        ids = {
+          id1,
+          id2,
+        }
+      } else {
+        ids = {
+          id1: id2,
+          id2: id1,
+        }
+      }
+      console.log(ids)
+
+      try {
+        const response = await AuthAPI.deleteFriend(ids)
+        console.log(response)
+
+        return response
+      } catch (error) {
+        console.error('Impossible de récupérer les amis : ', error?.message || error)
+        //Important pour le userProfile.vue dans l'ajoute d'amis
+        throw error
       }
     },
   },

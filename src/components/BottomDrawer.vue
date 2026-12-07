@@ -35,7 +35,7 @@
   - Focus et navigation clavier (esc pour fermer)
   - BEM pour la structure CSS
 */
-import { ref, watch, onMounted, onUnmounted, computed } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 // Import des hooks Vue
 const props = defineProps({
   // Props : état d'ouverture et taille initiale

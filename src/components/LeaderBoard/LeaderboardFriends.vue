@@ -6,7 +6,6 @@ import LeaderboardUserItem from './LeaderboardUserItem.vue'
 const usersStore = useUsersStore()
 
 const friendsArray = ref(null)
-const meId = ref(null)
 
 onMounted(async () => {
   //je récup les amis

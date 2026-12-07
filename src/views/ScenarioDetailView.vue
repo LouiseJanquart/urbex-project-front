@@ -339,20 +339,19 @@ const submitMission = async (m) => {
     entry.error = 'Réponse requise'
     return
   }
-  const expected = (m.answer_word || '').trim().toLowerCase()
-  const given = entry.value.trim().toLowerCase()
-  if (!expected || given !== expected) {
-    entry.status = 'wrong'
-    entry.error = 'Réponse incorrecte'
-    return
-  }
   entry.status = 'checking'
   try {
-    await MissionsAPI.complete(m.id)
+    await MissionsAPI.complete(m.id, entry.value)
+    m.answer_word = entry.value.trim() // la réponse s'affiche une fois trouvée
     await loadProgress(true)
     openMissions.value[m.id] = true
     entry.status = 'ok'
   } catch (e) {
+    if (e.payload?.error === 'wrong answer') {
+      entry.status = 'wrong'
+      entry.error = 'Réponse incorrecte'
+      return
+    }
     entry.status = 'idle'
     entry.error = e.message
   }

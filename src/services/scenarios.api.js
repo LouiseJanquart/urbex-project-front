@@ -34,7 +34,8 @@ export const ScenariosAPI = {
 }
 
 export const MissionsAPI = {
-  complete(id) {
-    return apiFetch(`/missions/${id}/complete`, { method: 'POST', auth: true })
+  // La réponse est vérifiée par l'API
+  complete(id, answer) {
+    return apiFetch(`/missions/${id}/complete`, { method: 'POST', auth: true, body: { answer } })
   },
 }

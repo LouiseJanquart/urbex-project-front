@@ -1,5 +1,5 @@
 <script setup>
-  import { defineProps } from 'vue'
+  import { computed } from 'vue'
 
   const props = defineProps({
     user: {
@@ -13,11 +13,10 @@
 
   })
 
-  //Si l'url est null, on met le placeholder
-  if (props.user.url_img_avatar === null) {
-    props.user.url_img_avatar = '/urbex-front/img/profile-placeholder.png'
-    // console.log(props.user.url_img_avatar)
-  }
+  //Si l'url est null, on met le placeholder (sans modifier la prop)
+  const avatarUrl = computed(
+    () => props.user.url_img_avatar ?? '/urbex-front/img/profile-placeholder.png',
+  )
 
   //Pour l'affichage de la classe "me"
   let isMe = false;
@@ -30,9 +29,9 @@
 
   <div class="row" :class="{ first: props.id === 0, second: props.id === 1, third: props.id === 2, me: isMe === true }">
     <div class="rank">{{ props.id + 1 }}</div>
-    <img class="avatar" :src="props.user.url_img_avatar" aria-hidden="true" />
+    <img class="avatar" :src="avatarUrl" aria-hidden="true" />
     <div class="name">{{ props.user.nickname }}</div>
-    <div class="xp">{{ props.user.score }} xp</div>
+    <div class="xp">{{ props.user.score }}</div>
   </div>
 
 </template>

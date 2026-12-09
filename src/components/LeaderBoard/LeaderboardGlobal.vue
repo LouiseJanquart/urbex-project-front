@@ -31,6 +31,7 @@
 </script>
 
 <template>
+
   <div v-for="(user, key) in usersArray" :key="key">
     <LeaderboardUserItem :user="user" :id="key" />
   </div>

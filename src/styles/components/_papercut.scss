@@ -1,0 +1,77 @@
+// Décor en papier découpé (PapercutBackdrop.vue)
+:root {
+  // grand écran : taille et position de la boîte lumineuse (la carte se cale à sa droite)
+  --pc-box-size: min(78vh, 46vw, 620px);
+  --pc-box-left: max(5vw, calc(50vw - (var(--pc-box-size) + 484px) / 2));
+}
+
+.papercut {
+  --px: 0;
+  --py: 0;
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: #0a201c;
+
+  &__layer {
+    position: absolute;
+    inset: -28px; // marge pour que la parallaxe ne découvre jamais les bords
+    transform: translate3d(calc(var(--px) * var(--d) * -22px), calc(var(--py) * var(--d) * -14px), 0);
+    will-change: transform;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  // la lampe torche vacille doucement
+  .pc-beam {
+    animation: papercut-flicker 5s ease-in-out infinite;
+  }
+}
+
+// Grand écran : la scène est encadrée comme une boîte lumineuse (shadow box)
+@media (min-width: 900px) {
+  .papercut {
+    background: radial-gradient(circle at 30% 50%, #12302a, #06140f 70%);
+  }
+
+  .papercut__frame {
+    position: absolute;
+    top: 50%;
+    left: var(--pc-box-left);
+    width: var(--pc-box-size);
+    height: var(--pc-box-size);
+    transform: translateY(-50%);
+    overflow: hidden;
+    border-radius: 36px;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+      0 30px 80px rgba(0, 0, 0, 0.65),
+      0 0 0 14px #0b1f1b,
+      0 0 0 15px rgba(255, 255, 255, 0.06);
+  }
+}
+
+@media (max-width: 899px) {
+  .papercut__frame {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+@keyframes papercut-flicker {
+  0%, 100% { opacity: 1; }
+  46% { opacity: 1; }
+  48% { opacity: 0.72; }
+  50% { opacity: 0.95; }
+  52% { opacity: 0.8; }
+  56% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .papercut .pc-beam { animation: none; }
+}

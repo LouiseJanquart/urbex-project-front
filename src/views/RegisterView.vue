@@ -1,4 +1,5 @@
 <script setup>
+import PapercutBackdrop from '@/components/papercut/PapercutBackdrop.vue'
 import { useUsersStore } from '@/stores/users'
 import { ref } from 'vue'
 
@@ -44,9 +45,10 @@ const goToLogin = () => {
 </script>
 
 <template>
-  <div class="background"></div>
+  <PapercutBackdrop />
   <div class="register_form_wrapper">
     <form class="register_form" id="registerForm" @submit.prevent="registerUser">
+      <p class="auth_kicker">Urbex</p>
       <h2 class="register_form__greeting">Bienvenue, nouveau explorateur !</h2>
       <div class="register_form__group">
         <input class="register_form__input" type="text" v-model="username" placeholder="Ecrire votre username"

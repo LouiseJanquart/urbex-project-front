@@ -1,251 +1,282 @@
-.background {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image: url('/img/homepage.png'); // your base image
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  filter: brightness(0.65) contrast(1) saturate(0.7);
-  z-index: -2;
-}
+// Écrans de connexion et d'inscription : style « papier découpé », accordé à l'icône.
+// Le décor vient de PapercutBackdrop.vue ; ici, le formulaire est le plan le plus proche.
 
-.login_form_wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  min-height: 100%;
-  padding: 20px;
-  box-sizing: border-box;
-  position: relative;
-  height: 100dvh; // conteneur plein viewport
-  overflow-y: auto; // active le scroll vertical
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-}
+$pc-ink: #06140f;
+$pc-paper: #0f2b25; // dernier plan de papier
+$pc-paper-edge: #1d4a3f;
+$pc-field: #0a201c;
+$pc-line: #2c7060;
+$pc-mist: #a9cdbd;
+$pc-text: #e8f2ec;
+$pc-amber: #f5b94e;
+$pc-amber-deep: #d9932a;
+$pc-tag: #8ad67e;
 
-/* Login form */
-.login_form {
-  background-color: #3a362f47;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  font-family: 'Courier New', monospace;
-  color: #ddd;
-  box-shadow: 0 0 12px 0px rgba(0, 0, 0, 0.85);
-  padding: 50px;
-  /* increased padding */
-  width: 100%;
-  max-width: 500px;
-  /* increased max width */
-  position: relative;
-}
+@each $b in login, register {
+  .#{$b}_form_wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    height: 100dvh;
+    padding: 24px 18px calc(24px + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
 
-/* Form groups */
-.login_form__group {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
+  .#{$b}_form {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 420px;
+    padding: 28px 24px 22px;
+    box-sizing: border-box;
+    border-radius: 22px;
+    font-family: 'Inter', Arial, sans-serif;
+    color: $pc-text;
+    background: rgba($pc-paper, 0.94);
+    border: 1px solid rgba($pc-paper-edge, 0.9);
+    // une feuille posée au-dessus des autres : ombre portée nette + ombre douce
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 10px 0 -4px rgba($pc-ink, 0.55),
+      0 24px 48px rgba($pc-ink, 0.7);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: pc-card-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 
-  &--password {
-    .login_form__input {
+  .#{$b}_form__greeting {
+    margin: 0 0 6px;
+    text-align: center;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .#{$b}_form__group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+
+    &--password .#{$b}_form__input {
       flex: 1;
       padding-right: 3rem;
     }
   }
-}
 
-.login_form__input {
-  padding: 12px 14px;
-  border-radius: 8px;
-  border: 1px solid #555;
-  background-color: rgba(43, 43, 43, 0.8);
-  color: #ddd;
-  font-size: 1rem;
-  width: 100%;
-  transition:
-    border 0.3s,
-    background 0.3s;
+  .#{$b}_form__input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba($pc-line, 0.7);
+    background: $pc-field;
+    color: $pc-text;
+    font: inherit;
+    font-size: 1rem;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
 
-  &:focus {
-    outline: none;
-    border-color: #999;
-    background-color: rgba(51, 51, 51, 0.9);
+    &::placeholder {
+      color: rgba($pc-mist, 0.6);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $pc-amber;
+      box-shadow: 0 0 0 3px rgba($pc-amber, 0.18);
+    }
   }
 
-  &::placeholder {
-    color: #aaa;
-  }
-}
-
-.login_form__toggle_eye {
-  position: absolute;
-  right: 12px;
-  width: 28px;
-  height: 28px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #aaa;
-
-  &:hover {
-    color: #fff;
-  }
-}
-
-.login_form__submit {
-  position: relative;
-  background: linear-gradient(135deg, #4b4237, #2c2a26);
-  color: #f5f5f5;
-  border: 1px solid #6b6558;
-  box-shadow:
-    inset 0 0 5px rgba(0, 0, 0, 0.5),
-    0 2px 5px rgba(0, 0, 0, 0.4);
-  text-transform: uppercase;
-  font-weight: 700;
-  border-radius: 12px;
-  padding: 14px;
-  font-size: 1rem;
-  cursor: pointer;
-  overflow: hidden;
-  transition: all 0.3s ease;
-
-  &::before {
-    content: '';
+  .#{$b}_form__toggle_eye {
     position: absolute;
-    inset: 0;
-    background: url('/img/crack-texture.png');
-    background-size: cover;
-    opacity: 0.2;
-    pointer-events: none;
-  }
-
-  &:hover {
-    background: linear-gradient(135deg, #5c5546, #3a362f);
-    transform: translateY(-2px);
-    box-shadow:
-      inset 0 0 8px rgba(0, 0, 0, 0.6),
-      0 3px 7px rgba(0, 0, 0, 0.5);
-  }
-}
-
-.login_form__forgot_pass,
-.login_form__switch_page {
-  text-align: center;
-  color: #888;
-  cursor: pointer;
-  font-size: 0.85rem;
-  transition: color 0.3s;
-
-  &:hover {
-    color: #ccc;
-  }
-}
-
-.login_form__greeting {
-  text-align: center;
-  font-size: 1.5rem;
-  margin-bottom: 20px;
-}
-
-/* Social login buttons */
-.social_login {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-
-  &__button {
-    position: relative;
-    border-radius: 50%;
-    width: 80px;
-    height: 80px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #4b4237, #2c2a26);
-    color: #f5f5f5;
-    border: 1px solid #6b6558;
-    font-size: 1rem;
+    border: none;
+    background: transparent;
+    color: $pc-mist;
     cursor: pointer;
-    overflow: hidden;
-    box-shadow:
-      inset 0 0 5px rgba(0, 0, 0, 0.5),
-      0 2px 5px rgba(0, 0, 0, 0.4);
-    transition: all 0.3s ease;
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: url('/img/crack-texture.png');
-      background-size: cover;
-      opacity: 0.2;
-      pointer-events: none;
-    }
 
     &:hover {
-      background: linear-gradient(135deg, #5c5546, #3a362f);
-      transform: translateY(-2px);
-      box-shadow:
-        inset 0 0 8px rgba(0, 0, 0, 0.6),
-        0 3px 7px rgba(0, 0, 0, 0.5);
+      color: $pc-text;
     }
+  }
+
+  // bouton principal : la lumière de la lampe torche
+  .#{$b}_form__submit {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 4px;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffd27a, $pc-amber 55%, $pc-amber-deep);
+    color: #2a1a04;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow:
+      0 4px 0 #9c6417,
+      0 10px 24px rgba($pc-amber, 0.25);
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #9c6417,
+        0 4px 12px rgba($pc-amber, 0.2);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
+
+  .#{$b}_form__forgot_pass,
+  .#{$b}_form__switch_page {
+    text-align: center;
+    font-size: 0.9rem;
+    color: $pc-mist;
+    cursor: pointer;
+    transition: color 0.2s;
+
+    &:hover {
+      color: $pc-text;
+    }
+  }
+
+  .#{$b}_form__switch_page {
+    padding-top: 10px;
+    border-top: 1px solid rgba($pc-line, 0.35);
   }
 }
 
-/* Responsive adjustments */
-@media (max-width: 480px) {
-  .login_form {
-    padding: 40px 25px;
-  }
+// Petit nom du jeu au-dessus du titre de la carte
+.auth_kicker {
+  margin: 0 0 -8px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em; // recentre malgré l'espacement
+  text-transform: uppercase;
+  color: $pc-amber;
+}
 
-  .social_login__button {
-    width: 60px;
-    height: 60px;
-    font-size: 0.8rem;
+/* Face ID / Touch ID : bouton secondaire, contour vert du tag */
+.login_form__passkey {
+  background: transparent;
+  color: $pc-tag;
+  border: 1.5px solid rgba($pc-tag, 0.7);
+  box-shadow: none;
+
+  &:active {
+    transform: translateY(1px);
+    box-shadow: none;
   }
+}
+
+.login_form__separator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba($pc-mist, 0.75);
+  font-size: 0.82rem;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba($pc-line, 0.45);
+  }
+}
+
+.login_form__passkey_text {
+  margin: 0;
+  line-height: 1.5;
+  text-align: center;
+  color: $pc-mist;
+}
+
+.login_form__passkey_error {
+  margin: 0;
+  color: #ffc9b8;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+/* Boutons de connexion sociale (masqués pour l'instant) */
+.social_login {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
 }
 
 .hidden {
   display: none;
 }
 
-/* Face ID / Touch ID */
-.login_form__passkey {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
+// Téléphone : la carte est une feuille posée au sol, en bas de l'écran
+@media (max-width: 899px) {
+  .login_form_wrapper,
+  .register_form_wrapper {
+    padding: 0;
+  }
+
+  .login_form,
+  .register_form {
+    max-width: 520px;
+    padding: 24px 22px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 26px 26px 0 0;
+    border-bottom: none;
+  }
 }
 
-.login_form__submit:disabled {
-  opacity: 0.6;
-  cursor: wait;
+// Grand écran : le décor devient une boîte lumineuse à gauche, la carte à droite
+@media (min-width: 900px) {
+  .login_form_wrapper,
+  .register_form_wrapper {
+    justify-content: center;
+    align-items: flex-start;
+    padding-left: calc(var(--pc-box-left) + var(--pc-box-size) + 64px);
+  }
 }
 
-.login_form__separator {
-  text-align: center;
-  color: #888;
-  font-size: 0.85rem;
+@keyframes pc-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.login_form__passkey_text {
-  line-height: 1.5;
-  text-align: center;
-}
-
-.login_form__passkey_error {
-  color: #fecaca;
-  font-size: 0.9rem;
-  text-align: center;
+@media (prefers-reduced-motion: reduce) {
+  .login_form,
+  .register_form {
+    animation: none;
+  }
 }

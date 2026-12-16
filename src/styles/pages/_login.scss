@@ -219,3 +219,33 @@
 .hidden {
   display: none;
 }
+
+/* Face ID / Touch ID */
+.login_form__passkey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.login_form__submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.login_form__separator {
+  text-align: center;
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.login_form__passkey_text {
+  line-height: 1.5;
+  text-align: center;
+}
+
+.login_form__passkey_error {
+  color: #fecaca;
+  font-size: 0.9rem;
+  text-align: center;
+}

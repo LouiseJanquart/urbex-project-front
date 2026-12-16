@@ -1,4 +1,5 @@
 <script setup>
+  import PapercutBackdrop from '@/components/papercut/PapercutBackdrop.vue'
   import { useUsersStore } from '@/stores/users'
   import { onMounted, ref } from 'vue'
   import {
@@ -75,10 +76,11 @@
 </script>
 
 <template>
-  <div class="background"></div>
+  <PapercutBackdrop />
   <div class="login_form_wrapper">
 
     <div v-if="offerPasskey" class="login_form">
+      <p class="auth_kicker">Urbex</p>
       <h2 class="login_form__greeting">Connexion express</h2>
       <p class="login_form__passkey_text">
         Activer Face ID / Touch ID sur cet appareil ? Tu resteras connecté un an, et si tu te déconnectes,
@@ -92,6 +94,7 @@
     </div>
 
     <form v-else class="login_form" id="loginForm" @submit.prevent="loginUser">
+      <p class="auth_kicker">Urbex</p>
       <h2 class="login_form__greeting">Bon retour, explorateur !</h2>
       <template v-if="passkeyAvailable">
         <button type="button" class="login_form__submit login_form__passkey" :disabled="passkeyBusy"

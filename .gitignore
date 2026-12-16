@@ -34,3 +34,6 @@ coverage
 # Ignore accidental Sass outputs checked into src
 /src/dist/
 /src/styles/dist/
+
+# Netlify (identifiant du site, local)
+.netlify/

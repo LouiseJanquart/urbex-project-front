@@ -13,6 +13,10 @@ export const AuthAPI = {
       body: { username_user: username, mail_user: mail, password_user: password },
     })
   },
+  // Renouvelle le jeton (la connexion reste valable un an après la dernière ouverture)
+  refresh() {
+    return apiFetch('/refresh', { method: 'POST', auth: true })
+  },
   me() {
     return apiFetch('/me', { auth: true })
   },

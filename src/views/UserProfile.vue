@@ -3,13 +3,37 @@
   import { useRouter } from 'vue-router'
   import { useUsersStore } from '@/stores/users'
   import { useTutorial } from '@/composables/useTutorial'
-  import { onMounted } from 'vue'
+  import { onMounted, ref } from 'vue'
+  import { isPasskeyAvailable, isPasskeyCancel, registerPasskey, PASSKEY_ENABLED_KEY } from '@/services/passkeys'
   const router = useRouter()
   const users = useUsersStore()
   const { autoTutorial } = useTutorial()
 
-  onMounted(() => {
+  // ⏬ Face ID / Touch ID sur cet appareil
+  const passkeyAvailable = ref(false)
+  const passkeyEnabled = ref(!!localStorage.getItem(PASSKEY_ENABLED_KEY))
+  const passkeyMessage = ref('')
+
+  const enablePasskey = async () => {
+    passkeyMessage.value = ''
+    try {
+      await registerPasskey()
+      passkeyEnabled.value = true
+      passkeyMessage.value = 'Face ID / Touch ID activé sur cet appareil'
+    } catch (e) {
+      if (e?.status === 409 || e?.name === 'InvalidStateError') {
+        // Déjà enregistré sur cet appareil
+        localStorage.setItem(PASSKEY_ENABLED_KEY, '1')
+        passkeyEnabled.value = true
+      } else if (!isPasskeyCancel(e)) {
+        passkeyMessage.value = "Activation impossible, réessaie plus tard"
+      }
+    }
+  }
+
+  onMounted(async () => {
     autoTutorial("user_profile")
+    passkeyAvailable.value = await isPasskeyAvailable()
   })
 
   if (localStorage.getItem('tokenUser') === null) router.replace('/')
@@ -181,6 +205,9 @@
         @click="showDeleteFriend">Supprimer
         un
         ami</button>
+      <button v-if="passkeyAvailable && !passkeyEnabled" type="button" class="profile__addFriendBtn"
+        id="btnPasskey" @click="enablePasskey">Activer Face ID / Touch ID</button>
+      <div v-if="passkeyMessage" class="profile__addFriendSuccess">{{ passkeyMessage }}</div>
       <button type="button" class="btn-logout" id="btnLogout" @click="logout">
         <span class="material-symbols-outlined">logout</span>
         Se déconnecter

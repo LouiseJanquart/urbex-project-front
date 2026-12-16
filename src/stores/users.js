@@ -1,6 +1,11 @@
 import { defineStore } from 'pinia'
 import router from '@/router'
 import { AuthAPI } from '@/services/api'
+import {
+  loginWithPasskey,
+  PASSKEY_ENABLED_KEY,
+  PASSKEY_DECLINED_KEY,
+} from '@/services/passkeys'
 
 export const useUsersStore = defineStore('storeUsers', {
   state: () => ({
@@ -10,18 +15,34 @@ export const useUsersStore = defineStore('storeUsers', {
     startTutorial: null,
   }),
   actions: {
-    async loginUser(email, password) {
+    // redirect: false permet à la page de connexion de proposer Face ID / Touch ID avant de partir
+    async loginUser(email, password, { redirect = true } = {}) {
       try {
         const result = await AuthAPI.login(email, password)
-        this.currentIdUser = result.id
-        this.tokenUser = result.token
-        localStorage.setItem('tokenUser', this.tokenUser)
-        router.replace('/scenario')
-        this.setStartTutorialLocalStorage()
+        this.startSession(result, { redirect })
+        return true
       } catch (error) {
         console.error('Erreur connexion:', error?.message || error)
         alert('Connexion échouée. Vérifiez vos identifiants.')
+        return false
       }
+    },
+    // Connexion par Face ID / Touch ID. Lève l'erreur pour que la page l'affiche.
+    async loginUserWithPasskey() {
+      const result = await loginWithPasskey()
+      localStorage.setItem(PASSKEY_ENABLED_KEY, '1')
+      this.startSession(result)
+    },
+    startSession(result, { redirect = true } = {}) {
+      this.currentIdUser = result.id
+      this.tokenUser = result.token
+      localStorage.setItem('tokenUser', this.tokenUser)
+      if (redirect) this.goAfterLogin()
+      this.setStartTutorialLocalStorage()
+    },
+    goAfterLogin() {
+      const target = router.currentRoute.value?.query?.redirect
+      router.replace(typeof target === 'string' && target.startsWith('/') ? target : '/scenario')
     },
     async registerUser({ username, nickname, bio, email, password }) {
       try {
@@ -70,6 +91,16 @@ export const useUsersStore = defineStore('storeUsers', {
       try {
         const me = await this.getMeInfo()
         if (me && me.id) this.currentIdUser = me.id
+        // Prolonge la session d'un an à chaque ouverture de l'app
+        try {
+          const { token: fresh } = await AuthAPI.refresh()
+          if (fresh) {
+            this.tokenUser = fresh
+            localStorage.setItem('tokenUser', fresh)
+          }
+        } catch {
+          /* jeton actuel encore valable */
+        }
       } catch (e) {
         console.warn('Hydrate failed, clearing token:', e.message)
         this.tokenUser = null
@@ -118,7 +149,10 @@ export const useUsersStore = defineStore('storeUsers', {
     logout() {
       this.tokenUser = null
       this.currentIdUser = null
+      // On garde le choix Face ID / Touch ID de cet appareil
+      const keep = [PASSKEY_ENABLED_KEY, PASSKEY_DECLINED_KEY].map((k) => [k, localStorage.getItem(k)])
       localStorage.clear()
+      keep.forEach(([k, v]) => v !== null && localStorage.setItem(k, v))
       try {
         router.replace('/login')
       } catch (e) {

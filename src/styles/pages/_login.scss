@@ -2,11 +2,11 @@
 // Le décor vient de PapercutBackdrop.vue ; ici, le formulaire est le plan le plus proche.
 
 // Mêmes aplats que les plans du décor (design/papercut/gen.py), sans dégradé ni relief
-$pc-light: #b7dcb4; // plan de la lumière
-$pc-paper: #10302a; // plan le plus proche : la carte
-$pc-field: #22503f;
-$pc-line: #3a7564;
-$pc-mist: #9fc7a8;
+$pc-light: #4fae8c; // plan de la lumière
+$pc-paper: #071816; // plan le plus proche : la carte
+$pc-field: #103b33;
+$pc-line: #1b5c4d;
+$pc-mist: #8cc7ad;
 $pc-text: #e6f1e4;
 
 @each $b in login, register {

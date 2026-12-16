@@ -2,6 +2,9 @@
 :root {
   // grand écran : taille et position de la boîte lumineuse (la carte se cale à sa droite)
   --pc-box-size: min(78vh, 46vw, 620px);
+  @supports (width: round(1px, 2px)) {
+    --pc-box-size: round(down, min(78vh, 46vw, 620px), 2px); // taille paire : pas de demi-pixel au bord
+  }
   --pc-box-left: max(5vw, calc(50vw - (var(--pc-box-size) + 484px) / 2));
 }
 
@@ -12,7 +15,7 @@
   inset: 0;
   z-index: -2;
   overflow: hidden;
-  background: #10302a;
+  background: #071816;
 
   &__layer {
     position: absolute;
@@ -32,7 +35,12 @@
 // Grand écran : la scène est encadrée comme une boîte lumineuse (shadow box)
 @media (min-width: 900px) {
   .papercut {
-    background: #0b231e;
+    background: #04100e;
+  }
+
+  // sans calque composité, l'arrondi découpe proprement les plans
+  .papercut__layer {
+    will-change: auto;
   }
 
   .papercut__frame {
@@ -44,8 +52,9 @@
     transform: translateY(-50%);
     overflow: hidden;
     border-radius: 36px;
-    background: #10302a;
-    box-shadow: 0 0 0 14px #10302a; // cadre de la boîte, en aplat
+    background: #071816;
+    box-shadow: 0 0 0 14px #071816; // cadre de la boîte, en aplat
+
   }
 }
 

@@ -6,7 +6,7 @@ import math, random, sys, json
 # du fond (la lumière) vers l'avant : chaque plan plus sombre
 PALETTES = {
     'jour': ['#dbe9c6', '#a3cba8', '#6aa08a', '#3f7464', '#234a40'],
-    'nuit': ['#b7dcb4', '#5e9c82', '#3a7564', '#22503f', '#10302a'],
+    'nuit': ['#4fae8c', '#2a7f68', '#1b5c4d', '#103b33', '#071816'],
 }
 PAL = PALETTES['nuit']
 #        0 lumière   1 lointain  2 ruine    3 milieu   4 avant
@@ -40,21 +40,109 @@ def vine(x, y0, y1, side, n, s):
     d.append(_leaf(x+4*side, y1-4, 60*s, 28*s, 180))
     return ' '.join(d)
 
+
+def _bez(p0, p1, p2, t):
+    return ((1-t)**2*p0[0] + 2*(1-t)*t*p1[0] + t*t*p2[0], (1-t)**2*p0[1] + 2*(1-t)*t*p1[1] + t*t*p2[1])
+
+def ribbon(p0, p1, p2, w0, w1=None, n=40):
+    """Ruban plein le long d'une courbe quadratique (liane), largeur w0 -> w1."""
+    w1 = w0 if w1 is None else w1
+    pts = [_bez(p0, p1, p2, i/n) for i in range(n+1)]
+    up, dn = [], []
+    for i, (x, y) in enumerate(pts):
+        a = pts[max(i-1, 0)]; b = pts[min(i+1, n)]
+        dx, dy = b[0]-a[0], b[1]-a[1]; L = math.hypot(dx, dy) or 1
+        nx, ny = -dy/L, dx/L; w = (w0 + (w1-w0)*i/n)/2
+        up.append((x+nx*w, y+ny*w)); dn.append((x-nx*w, y-ny*w))
+    poly = up + dn[::-1]
+    return 'M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in poly) + 'Z'
+
+def drop(x, y, L, W, lean=0):
+    """Feuille pendante : attachée en pointe, ventrue, pointe effilée en bas."""
+    tx = x + lean
+    return (f'M{x:.1f} {y:.1f} C{x+W*0.75:.1f} {y+L*0.22:.1f} {tx+W*0.55:.1f} {y+L*0.7:.1f} {tx:.1f} {y+L:.1f} '
+            f'C{tx-W*0.55:.1f} {y+L*0.7:.1f} {x-W*0.75:.1f} {y+L*0.22:.1f} {x:.1f} {y:.1f}Z')
+
+def vine_loop(a, b, sag, w, drops):
+    """Liane qui pend en boucle entre deux points, avec des feuilles en goutte."""
+    c = ((a[0]+b[0])/2, max(a[1], b[1]) + sag)
+    d = [ribbon(a, c, b, w)]
+    for t, L, W, lean in drops:
+        x, y = _bez(a, c, b, t)
+        d.append(drop(x, y - w*0.3, L, W, lean))
+    return ' '.join(d)
+
+def canopy(y0, drips, seed):
+    """Bord de feuillage en haut, avec de longues pointes qui pendent."""
+    rnd = random.Random(seed)
+    d = [f'M-300 -300 L1324 -300 L1324 {y0}']
+    x = 1080
+    while x > -60:
+        w = rnd.uniform(*drips[1]); L = rnd.uniform(*drips[0]) if rnd.random() < .75 else rnd.uniform(8, 20)
+        xl = x - w; xm = x - w/2 + rnd.uniform(-w*.15, w*.15)
+        d.append(f'C{x:.1f} {y0+L*0.55:.1f} {xm+w*0.12:.1f} {y0+L*0.85:.1f} {xm:.1f} {y0+L:.1f} '
+                 f'C{xm-w*0.12:.1f} {y0+L*0.85:.1f} {xl:.1f} {y0+L*0.55:.1f} {xl:.1f} {y0}')
+        x = xl
+    d.append('L-300 ' + str(y0) + 'Z')
+    return ' '.join(d)
+
+LEAF = [  # feuille de référence : base (0,0), pointe vers (0,-1), pointe recourbée
+    ((0.20, -0.04), (0.44, -0.24), (0.42, -0.52)),
+    ((0.40, -0.78), (0.20, -0.93), (-0.07, -1.0)),
+    ((0.00, -0.88), (-0.12, -0.78), (-0.26, -0.64)),
+    ((-0.42, -0.48), (-0.36, -0.16), (0.0, 0.0)),
+]
+
+def broad(x, y, L, W, ang, bend=0.25):
+    """Grande feuille large à pointe recourbée (inspirée de la 1re icône)."""
+    sx = (W / L) * (1 if bend >= 0 else -1) * 2.2
+    def P(px, py):
+        rx, ry = _rot(px * L * sx, py * L, ang)
+        return f'{x+rx:.1f} {y+ry:.1f}'
+    return f'M{x:.1f} {y:.1f} ' + ' '.join('C' + ' '.join(P(*p) for p in seg) for seg in LEAF) + 'Z'
+
+def leaves(spec, mirror=False):
+    out = []
+    for x, y, L, W, a in spec:
+        if mirror: x, a = 1024 - x, -a
+        out.append(broad(x, y, L, W, a, 0.22 if a >= 0 else -0.22))
+    return ' '.join(out)
+
+def bush(x, y, ang, n, L, W, spread, seed, bend=0.25):
+    rnd = random.Random(seed)
+    return ' '.join(broad(x, y, L*rnd.uniform(.82, 1.05), W*rnd.uniform(.9, 1.1),
+                          ang + (i-(n-1)/2)*spread + rnd.uniform(-4, 4), bend*(1 if i % 2 else -1)) for i in range(n))
+
+def fern(x, y, L, ang, n, s=1.0):
+    """Fougère : tige et folioles par paires."""
+    d = [ribbon((x, y), (x + _rot(0, -L/2, ang)[0] + 10*s, y + _rot(0, -L/2, ang)[1]),
+                (x + _rot(0, -L, ang)[0], y + _rot(0, -L, ang)[1]), 9*s, 3*s)]
+    for i in range(n):
+        t = 0.2 + 0.75*i/n; l = 70*s*(1 - 0.6*i/n)
+        px, py = x + _rot(0, -L*t, ang)[0], y + _rot(0, -L*t, ang)[1]
+        d.append(_leaf(px, py, l, l*0.42, ang - 58)); d.append(_leaf(px, py, l, l*0.42, ang + 58))
+    d.append(_leaf(x + _rot(0, -L, ang)[0], y + _rot(0, -L, ang)[1] + 6, 46*s, 20*s, ang))
+    return ' '.join(d)
+
 DEFS = '''<defs>
  <filter id="pc-sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#0b1f1a" flood-opacity=".45"/></filter>
  <mask id="pc-tag" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="2048">
   <rect width="1024" height="2048" fill="#fff"/>
-  <g fill="none" stroke="#000" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" stroke="#000" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
    <path d="M690 560 a58 58 0 1 1 -40 -14"/><path d="M612 668 L722 526"/><path d="M640 586 L692 640"/>
   </g>
  </mask>
 </defs>'''
 
+MIDL = [(20, 910, 390, 112, 16), (95, 940, 300, 88, 42), (-30, 860, 300, 86, -8)]
+FRONTL = [(-20, 960, 340, 98, 26), (60, 985, 290, 84, 56), (150, 995, 210, 62, 80), (-40, 900, 250, 74, 4)]
+FRONTR = [(-10, 965, 320, 94, 30), (-40, 905, 240, 72, 8)]
+
 def scene():
     random.seed(7)
     P = {}
     P[0] = '<rect x="-300" y="-300" width="1624" height="2648"/>'
-    sky = ('M-300 560 L0 560 C40 520 70 470 110 480 C140 440 170 400 205 430 L205 330 L232 318 L240 270 L268 282 L272 410 '
+    sky = ('M-300 470 L0 470 C40 470 70 470 110 480 C140 440 170 400 205 430 L205 330 L232 318 L240 270 L268 282 L272 410 '
            'C300 400 330 360 360 380 C380 300 420 300 440 350 C470 330 500 360 520 350 '
            'L520 230 L548 210 L552 160 L566 150 L580 168 L584 220 L606 236 L606 350 '
            'C640 330 680 360 700 340 C730 300 770 310 790 350 L792 260 L818 250 L826 290 L846 300 L848 380 '
@@ -64,10 +152,10 @@ def scene():
     P[1] = f'<path fill-rule="evenodd" d="{sky}"/>'  # trous = fenêtres
     fac = ('M226 1100 L226 486 L262 470 L268 412 L318 398 L330 344 L388 330 L398 292 L452 280 L474 306 '
            'L520 270 L566 276 L584 244 L650 258 L664 300 L724 312 L736 376 L772 384 L778 460 L800 470 L800 1100Z '
-           'M476 462 L476 384 A52 52 0 0 1 580 384 L580 462Z '
-           'M650 438 L650 398 A26 26 0 0 1 702 398 L702 438Z '
+           'M476 484 L476 406 A52 52 0 0 1 580 406 L580 484Z '
+           'M650 462 L650 422 A26 26 0 0 1 702 422 L702 462Z '
            'M300 1100 L300 628 A84 84 0 0 1 468 628 L468 1100Z')
-    P[2] = f'<path fill-rule="evenodd" mask="url(#pc-tag)" d="{fac}"/>'
+    P[2] = f'<path fill-rule="evenodd" d="{fac}"/>'
     # plan du milieu : explorateur (même couleur que son plan) + feuillages latéraux + lianes
     exp = ('M353 596 A31 31 0 1 0 415 596 A31 31 0 1 0 353 596Z '
            'M352 590 Q356 552 392 556 Q418 560 420 584 L446 588 L444 600 L352 600Z '
@@ -76,18 +164,27 @@ def scene():
            'M466 680 L506 672 L512 702 L472 708Z '
            'M350 738 L396 748 L364 848 L344 932 L310 932 L334 842Z '
            'M380 742 L430 738 L438 840 L462 928 L428 934 L406 848Z')
-    mid = ' '.join([frond(60, 780, 38, 5, 280, 62, 20), frond(966, 740, -38, 5, 270, 62, 20),
-                    vine(150, -20, 330, 1, 5, 1.1), vine(860, -20, 280, -1, 4, 1.0),
-                    'M-300 -300 L1324 -300 L1324 70 C930 110 860 60 760 96 C680 124 620 80 540 104 '
-                    'C460 128 400 76 320 100 C240 124 150 70 -300 110Z'])
-    P[3] = split(exp + ' ' + mid)
-    front = ' '.join([frond(-20, 1010, 32, 6, 420, 84, 17), frond(1044, 1000, -32, 6, 400, 84, 17),
-                      frond(230, 1050, 8, 4, 190, 50, 22), frond(740, 1060, -6, 4, 210, 50, 22),
-                      vine(70, -20, 420, 1, 6, 1.25), vine(950, -20, 380, -1, 6, 1.2),
-                      'M-300 900 L0 900 C120 880 200 930 320 910 C440 890 520 940 640 916 C760 892 880 930 1024 900 '
-                      'L1324 900 L1324 2348 L-300 2348Z',
-                      'M-300 -300 L1324 -300 L1324 30 C900 60 800 20 700 46 C600 70 520 24 420 44 C320 64 220 20 120 50 '
-                      'C70 64 30 50 -300 60Z'])
+    mid = ' '.join([
+        canopy(60, ((40, 150), (55, 95)), 11),
+        vine_loop((110, 50), (450, 70), 170, 15, [(.3, 70, 28, -4), (.55, 96, 32, 4), (.8, 60, 24, 0)]),
+        vine_loop((610, 60), (940, 50), 140, 14, [(.25, 66, 26, 4), (.6, 88, 30, -3)]),
+        leaves(MIDL), leaves(MIDL, True),
+        fern(268, 900, 320, -12, 7, 1.0),
+    ])
+    tag = ('<g fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">'
+           '<path d="M690 560 a58 58 0 1 1 -40 -14"/><path d="M612 668 L722 526"/><path d="M640 586 L692 640"/>'
+           '<path d="M668 668 L670 702"/></g>')
+    P[3] = split(exp + ' ' + mid) + tag
+    front = ' '.join([
+        canopy(22, ((20, 85), (70, 120)), 21),
+        vine_loop((-40, 30), (330, 20), 200, 20, [(.35, 70, 30, 4), (.62, 90, 34, -4)]),
+        vine_loop((700, 20), (1070, 40), 220, 20, [(.4, 80, 32, 4), (.7, 64, 28, -3)]),
+        ribbon((200, 20), (232, 200), (205, 330), 16, 9), drop(205, 326, 92, 42, -6),
+        ribbon((830, 20), (800, 170), (822, 270), 15, 9), drop(822, 266, 80, 38, 5),
+        leaves(FRONTL), leaves(FRONTR, True),
+        'M-300 905 L0 905 C150 875 260 925 400 908 C540 892 640 935 780 912 C880 896 960 915 1024 902 '
+        'L1324 902 L1324 2348 L-300 2348Z',
+    ])
     P[4] = split(front)
     return P
 
@@ -98,7 +195,7 @@ def split(d):
 
 def layer(i, body, shadow=True):
     f = ' filter="url(#pc-sh)"' if shadow and i > 0 else ''
-    return f'<g fill="{PAL[i]}"{f}>{body}</g>'
+    return f'<g fill="{PAL[i]}" color="{PAL[i]}"{f}>{body}</g>'
 
 def icon():
     P = scene()

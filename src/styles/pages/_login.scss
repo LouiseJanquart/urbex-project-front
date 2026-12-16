@@ -1,16 +1,13 @@
 // Écrans de connexion et d'inscription : style « papier découpé », accordé à l'icône.
 // Le décor vient de PapercutBackdrop.vue ; ici, le formulaire est le plan le plus proche.
 
-$pc-ink: #06140f;
-$pc-paper: #0f2b25; // dernier plan de papier
-$pc-paper-edge: #1d4a3f;
-$pc-field: #0a201c;
-$pc-line: #2c7060;
-$pc-mist: #a9cdbd;
-$pc-text: #e8f2ec;
-$pc-amber: #f5b94e;
-$pc-amber-deep: #d9932a;
-$pc-tag: #8ad67e;
+// Mêmes aplats que les plans du décor (design/papercut/gen.py), sans dégradé ni relief
+$pc-light: #b7dcb4; // plan de la lumière
+$pc-paper: #10302a; // plan le plus proche : la carte
+$pc-field: #22503f;
+$pc-line: #3a7564;
+$pc-mist: #9fc7a8;
+$pc-text: #e6f1e4;
 
 @each $b in login, register {
   .#{$b}_form_wrapper {
@@ -41,15 +38,7 @@ $pc-tag: #8ad67e;
     border-radius: 22px;
     font-family: 'Inter', Arial, sans-serif;
     color: $pc-text;
-    background: rgba($pc-paper, 0.94);
-    border: 1px solid rgba($pc-paper-edge, 0.9);
-    // une feuille posée au-dessus des autres : ombre portée nette + ombre douce
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 10px 0 -4px rgba($pc-ink, 0.55),
-      0 24px 48px rgba($pc-ink, 0.7);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: $pc-paper;
     animation: pc-card-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
@@ -77,14 +66,12 @@ $pc-tag: #8ad67e;
     width: 100%;
     padding: 14px 16px;
     border-radius: 14px;
-    border: 1px solid rgba($pc-line, 0.7);
+    border: 2px solid transparent;
     background: $pc-field;
     color: $pc-text;
     font: inherit;
     font-size: 1rem;
-    transition:
-      border-color 0.2s,
-      box-shadow 0.2s;
+    transition: border-color 0.2s;
 
     &::placeholder {
       color: rgba($pc-mist, 0.6);
@@ -92,8 +79,7 @@ $pc-tag: #8ad67e;
 
     &:focus {
       outline: none;
-      border-color: $pc-amber;
-      box-shadow: 0 0 0 3px rgba($pc-amber, 0.18);
+      border-color: $pc-light;
     }
   }
 
@@ -115,9 +101,8 @@ $pc-tag: #8ad67e;
     }
   }
 
-  // bouton principal : la lumière de la lampe torche
+  // bouton principal : l'aplat de la lumière
   .#{$b}_form__submit {
-    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -126,24 +111,16 @@ $pc-tag: #8ad67e;
     padding: 15px;
     border: none;
     border-radius: 14px;
-    background: linear-gradient(180deg, #ffd27a, $pc-amber 55%, $pc-amber-deep);
-    color: #2a1a04;
+    background: $pc-light;
+    color: $pc-paper;
     font: inherit;
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    box-shadow:
-      0 4px 0 #9c6417,
-      0 10px 24px rgba($pc-amber, 0.25);
-    transition:
-      transform 0.15s ease,
-      box-shadow 0.15s ease;
+    transition: opacity 0.15s ease;
 
     &:active {
-      transform: translateY(3px);
-      box-shadow:
-        0 1px 0 #9c6417,
-        0 4px 12px rgba($pc-amber, 0.2);
+      opacity: 0.85;
     }
 
     &:disabled {
@@ -167,7 +144,7 @@ $pc-tag: #8ad67e;
 
   .#{$b}_form__switch_page {
     padding-top: 10px;
-    border-top: 1px solid rgba($pc-line, 0.35);
+    border-top: 2px solid $pc-field;
   }
 }
 
@@ -180,20 +157,13 @@ $pc-tag: #8ad67e;
   letter-spacing: 0.42em;
   text-indent: 0.42em; // recentre malgré l'espacement
   text-transform: uppercase;
-  color: $pc-amber;
+  color: $pc-mist;
 }
 
-/* Face ID / Touch ID : bouton secondaire, contour vert du tag */
+/* Face ID / Touch ID : bouton secondaire, aplat du plan du milieu */
 .login_form__passkey {
-  background: transparent;
-  color: $pc-tag;
-  border: 1.5px solid rgba($pc-tag, 0.7);
-  box-shadow: none;
-
-  &:active {
-    transform: translateY(1px);
-    box-shadow: none;
-  }
+  background: $pc-field;
+  color: $pc-text;
 }
 
 .login_form__separator {
@@ -208,7 +178,7 @@ $pc-tag: #8ad67e;
     content: '';
     flex: 1;
     height: 1px;
-    background: rgba($pc-line, 0.45);
+    background: $pc-field;
   }
 }
 
@@ -249,7 +219,6 @@ $pc-tag: #8ad67e;
     max-width: 520px;
     padding: 24px 22px calc(18px + env(safe-area-inset-bottom));
     border-radius: 26px 26px 0 0;
-    border-bottom: none;
   }
 }
 

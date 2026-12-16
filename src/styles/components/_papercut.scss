@@ -12,7 +12,7 @@
   inset: 0;
   z-index: -2;
   overflow: hidden;
-  background: #0a201c;
+  background: #10302a;
 
   &__layer {
     position: absolute;
@@ -27,16 +27,12 @@
     }
   }
 
-  // la lampe torche vacille doucement
-  .pc-beam {
-    animation: papercut-flicker 5s ease-in-out infinite;
-  }
 }
 
 // Grand écran : la scène est encadrée comme une boîte lumineuse (shadow box)
 @media (min-width: 900px) {
   .papercut {
-    background: radial-gradient(circle at 30% 50%, #12302a, #06140f 70%);
+    background: #0b231e;
   }
 
   .papercut__frame {
@@ -48,11 +44,8 @@
     transform: translateY(-50%);
     overflow: hidden;
     border-radius: 36px;
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.05),
-      0 30px 80px rgba(0, 0, 0, 0.65),
-      0 0 0 14px #0b1f1b,
-      0 0 0 15px rgba(255, 255, 255, 0.06);
+    background: #10302a;
+    box-shadow: 0 0 0 14px #10302a; // cadre de la boîte, en aplat
   }
 }
 
@@ -61,17 +54,4 @@
     position: absolute;
     inset: 0;
   }
-}
-
-@keyframes papercut-flicker {
-  0%, 100% { opacity: 1; }
-  46% { opacity: 1; }
-  48% { opacity: 0.72; }
-  50% { opacity: 0.95; }
-  52% { opacity: 0.8; }
-  56% { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .papercut .pc-beam { animation: none; }
 }

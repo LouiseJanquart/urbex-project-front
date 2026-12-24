@@ -1,0 +1,19 @@
+# App joueur sur Netlify. L'app est construite pour vivre sous /urbex-front/
+# (comme sur le serveur de l'école) : on la range dans ce sous-dossier.
+[build]
+  command = "npx vite build --outDir dist/urbex-front --emptyOutDir"
+  publish = "dist"
+
+[build.environment]
+  VITE_API_BASE_URL = "https://urbex-api.netlify.app/api"
+
+[[redirects]]
+  from = "/"
+  to = "/urbex-front/"
+  status = 302
+
+# Application d'une seule page : toutes les routes renvoient index.html
+[[redirects]]
+  from = "/urbex-front/*"
+  to = "/urbex-front/index.html"
+  status = 200
